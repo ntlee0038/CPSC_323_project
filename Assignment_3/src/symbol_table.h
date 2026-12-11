@@ -21,6 +21,7 @@ class SymbolTable {
     const std::vector<Symbol>& getSymbols() const;
 
     private:
-
-
+    std:: vector<Symbol> symbols;
+    int nextAddress = 10000;
 };
+
