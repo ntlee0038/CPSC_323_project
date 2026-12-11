@@ -8,6 +8,7 @@
 #include <ostream> //lets us write output to files or terminal
 #include <string>
 #include <vector>
+#include "symbol_table.h"
 
 
 //parser class below
@@ -24,6 +25,8 @@ class Parser {
         std::string source;
         std:: vector<std::size_t> newlineOffsets;
         std::size_t currentLine =1;
+
+        SymbolTable SymbolTable
 
 
         //helper functions 

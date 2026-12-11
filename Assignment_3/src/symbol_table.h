@@ -12,11 +12,11 @@ struct Symbol {
 
 class SymbolTable {
     public:
-    void insert(const std::string& identifier, const std::sring& type);
+    void insert(const std::string& identifier, const std::string& type);
     
     bool exists(const std::string& identifier) const;
 
-    const Symbol& luukup(const std::string& identifier) const;
+    const Symbol& lookup(const std::string& identifier) const;
 
     const std::vector<Symbol>& getSymbols() const;
 
