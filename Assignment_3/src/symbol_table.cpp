@@ -35,3 +35,17 @@ const Symbol& SymbolTable::lookup(
     const std::vector<Symbol>& SymbolTable::getSymbols() const {
         return symbols;
     }
+
+
+    //prints all declared ids, their memory addresses and data types
+
+    void SymbolTable::print(std::ostream& output) const {
+        output <<"\nSymbol Table\n";
+        output <<"Identifier\tMemoryLocation\tType\n";
+
+        for (const Symbol& symbol : symbols) {
+            output <<symbol.identifier << "\t\t"
+                    <<symbol.memoryAddress << "\t\t"
+                    <<symbol.type << '\n';
+        }
+    }
