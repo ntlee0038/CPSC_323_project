@@ -1,0 +1,389 @@
+#include "parser.h"
+
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+#include <iterator>
+
+
+
+Parser::Parser(std::ifstream& inputFile, std::ostream& outputFile, bool trace)
+: input(inputFile), output(outputFile), showRules(trace) {
+     // Keep a copy of the source for accurate line numbers, without changing
+    input.clear();
+    input.seekg(0, std::ios::beg);
+    source.assign(std::istreambuf_iterator<char>(input),
+                 std::istreambuf_iterator<char>());
+    for (std::size_t i = 0; i < source.size(); ++i) {
+        if (source[i] == '\n') newlineOffsets.push_back(i);
+    }
+
+input.clear();
+input.seekg(0, std::ios::beg);
+advance();
+}
+// gets the net token from lexer. it will give the line nnumber and writes the token to output
+void Parser::advance() {
+    current = lexer(input);
+    const std::streampos pos = input.tellg();
+    const std:: size_t end = (pos == std::streampos(-1))
+        ? source.size() : static_cast<std::size_t>(pos);
+    const std::size_t begin = (end >= current.lexeme.size())
+        ? end - current.lexeme.size() : 0;
+    currentLine = 1 + static_cast<std::size_t>(
+        std:: lower_bound(newlineOffsets.begin(), newlineOffsets.end(), begin)
+    - newlineOffsets.begin());
+
+    if (current.token == "unknown") error("a recognized Rat26F token");
+
+
+//checks the ine number and checks for unknown tokens
+// will print each token as it is retrieved from lexer. 
+    if (!isType("EOF")) {
+    output << "Token: " << current.token
+           << " Lexeme: " << current.lexeme
+           << '\n';
+}
+}
+//checks the current lexeme matches
+bool Parser::is(const std::string& value) const {
+    return current.lexeme == value;
+}
+
+//checks whether the tokens match
+bool Parser:: isType(const std::string& type) const {
+    return current.token == type;
+}
+
+void Parser::rule(const std::string& production) {
+    if (showRules) output << production << '\n';
+}
+
+[[noreturn]] void Parser::error(const std::string& expected) const {
+    const std::string found = 
+    isType("EOF") ? "end of the file" : current.lexeme;
+
+    
+    const std::string message =
+        "Syntax Error at line " + std::to_string(currentLine) +
+        ", expected " + expected +
+        ", found '" + found +
+        "' (token: " + current.token + ")";
+
+    output << message << '\n';
+
+    throw std::runtime_error(message);
+}
+
+void Parser::match(const std::string& value) {
+    if (!is(value)) error("'" + value + "'");
+    advance();
+}
+
+void Parser::matchType(const std::string& type) {
+    if (!isType(type)) error("token type " + type);
+    advance();
+}
+
+bool Parser::startsQualifier() const {
+    return is("integer") || is("boolean") || is("real");
+}
+
+bool Parser::startsStatement() const {
+    return isType("identifier") || is("{") || is ("if") || is("return") || is("put") || is("get") || is("while");
+}
+
+bool Parser::startsExpression() const {
+    return isType("identifier") || isType("integer") || isType("real") || is("(") || is("-") || is("true") || is("false");
+}
+
+void Parser::parse() {
+    rat26F();
+    if (!isType("EOF")) error("end of file");
+    output << "syntax analysis completed successfully.\n";
+}
+
+void Parser::rat26F() {
+    rule("<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>");
+    optFunctionDefinitions();
+    match("@");
+    optDeclarationList();
+    match("@");
+    statementList();
+}
+
+void Parser::optFunctionDefinitions() {
+    if (is("function")) {
+        rule("<Opt Function Definitions> -> <Function Definitions>");
+        functionDefinitions();
+    } else {
+        rule("<Opt Function Definitions> -> epsilon");
+    }
+}
+
+void Parser::functionDefinitions() {
+    rule("<Function> -> function <Identifiers> (Opt Parameter List> ) <Opt Declaration List> <Body>");
+    match("function");
+    matchType("identifier");
+    match("(");
+    optParameterList();
+    match(")");
+    optDeclarationList();
+    body();
+}
+
+void Parser::parameterList() {
+    rule("<Parameter List> -> <Parameter> <Parameter List Prime>");
+    parameter();
+    while (is(",") || isType("identifier")) {
+        rule("<Parameter List Prime> -> , <Parameter> <Parameter List Prime>");
+        if (is(",")) match(",");
+        parameter();
+}
+rule("<Parameter List Prime> -> epsilon");
+}
+
+void Parser::parameter() {
+    rule("<Parameter> -> <IDs> <Qualifier>");
+    ids();
+    qualifier();
+}
+
+void Parser::statement() {
+    if (isType("identifier")) {
+        rule("<Statement> -> <Assign>");
+        assign();
+    } else if (is("{")) {
+        rule("<Statement> -> <Compound>");
+        compound();
+    } else if (is("if")) {
+        rule("<Statement> -> <If>");
+        ifStatement();
+    } else if (is("return")) {
+        rule("<Statement> -> <Return>");
+        returnStatement();
+    } else if (is("put")) {
+        rule("<Statement> -> <Print>");
+        printStatement();
+    } else if (is("get")) {
+        rule("<Statement> -> <Scan>");
+        scanStatement();
+    } else if (is("while")) {
+        rule("<Statement> -> <While>");
+        whileStatement();
+    } else {
+        error("a statement");
+    }
+}
+
+
+
+
+void Parser::compound() {
+    rule("<Compound> -> { <Statement List> }");
+    match("{"); statementList(); match("}");
+}
+//parses an assignment statement
+void Parser::assign() {
+    rule("<Assign> -> <Identifier> = <Expression> ;");
+    matchType("identifier"); match("="); expression(); match(";");
+}
+
+void Parser::ifStatement() {
+    rule("<If> -> if ( <Condition> ) <Statement> <If Prime>");
+    match("if"); match("("); condition(); match(")"); statement();
+    if (is("else")) {
+        rule("<If Prime> -> else <Statement> fi");
+        match("else"); statement(); match("fi");
+    } else {
+        rule("<If Prime> -> fi"); match("fi");
+    }
+}
+
+void Parser::returnStatement() {
+    match("return");
+    if (is(";")) {
+        rule("<Return> -> return ;");
+    } else {
+        if (!startsExpression()) error("an expression or ';'");
+        rule("<Return> -> return <Expression> ;");
+        expression();
+    }
+    match(";");
+}
+
+void Parser::printStatement() {
+    rule("<Print> -> put ( <Expression> ) ;");
+    match("put"); match("("); expression(); match(")"); match(";");
+}
+
+void Parser::scanStatement() {
+    rule("<Scan> -> get ( <IDs> ) ;");
+    match("get"); match("("); ids(); match(")"); match(";");
+}
+// parses a while loop bu checking the conditions then parses the statement inside the loop
+void Parser::whileStatement() {
+    rule("<While> -> while ( <Condition> ) <Statement>");
+    match("while"); match("("); condition(); match(")"); statement();
+}
+
+void Parser::condition() {
+    rule("<Condition> -> <Expression> <Relop> <Expression>");
+    expression(); relop(); expression();
+}
+
+void Parser::relop() {
+    if (is("==") || is("!=") || is(">") || is("<") ||
+        is("<=") || is(">=")) {
+        rule("<Relop> -> " + current.lexeme);
+        advance();
+    } else {
+        error("a relational operator (==, !=, >, <, <=, >=)");
+    }
+}
+
+void Parser::expression() {
+    rule("<Expression> -> <Term> <Expression Prime>");
+    term(); expressionPrime();
+}
+
+void Parser::expressionPrime() {
+    while (is("+") || is("-")) {
+        const std::string op = current.lexeme;
+        rule("<Expression Prime> -> " + op + " <Term> <Expression Prime>");
+        match(op);
+        term();
+    }
+    rule("<Expression Prime> -> epsilon");
+}
+
+void Parser::term() {
+    rule("<Term> -> <Factor> <Term Prime>");
+    factor(); termPrime();
+}
+
+void Parser::termPrime() {
+    while (is("*") || is("/")) {
+        const std::string op = current.lexeme;
+        rule("<Term Prime> -> " + op + " <Factor> <Term Prime>");
+        match(op);
+        factor();
+    }
+    rule("<Term Prime> -> epsilon");
+}
+
+void Parser::factor() {
+    if (is("-")) {
+        rule("<Factor> -> - <Primary>");
+        match("-");
+    } else {
+        rule("<Factor> -> <Primary>");
+    }
+    primary();
+}
+
+void Parser::primary() {
+    if (isType("identifier")) {
+        matchType("identifier");
+        if (is("(")) {
+            rule("<Primary> -> <Identifier> ( <IDs> )");
+            match("("); ids(); match(")");
+        } else {
+            rule("<Primary> -> <Identifier>");
+        }
+    } else if (isType("integer")) {
+        rule("<Primary> -> <Integer>"); matchType("integer");
+    } else if (isType("real")) {
+        rule("<Primary> -> <Real>"); matchType("real");
+    } else if (is("true") || is("false")) {
+        rule("<Primary> -> " + current.lexeme);
+        advance();
+    } else if (is("(")) {
+        rule("<Primary> -> ( <Expression> )");
+        match("("); expression(); match(")");
+    } else {
+        error("an identifier, integer, real, boolean, or '('");
+    }
+}
+
+void Parser::qualifier() {
+    if (!startsQualifier()) {
+        error("'integer', 'boolean', or 'real'");
+    }
+
+    rule("<Qualifier> -> " + current.lexeme);
+    advance();
+}
+
+void Parser::ids() {
+    rule("<IDs> -> <Identifier> <IDs Prime>");
+    matchType("identifier");
+
+    while (is(",")) {
+        rule("<IDs Prime> -> , <Identifier> <IDs Prime>");
+        match(",");
+        matchType("identifier");
+    }
+
+    rule("<IDs Prime> -> epsilon");
+}
+
+void Parser::statementList() {
+    if (!startsStatement()) {
+        error("a statement");
+    }
+
+    rule("<Statement List> -> <Statement> <Statement List Prime>");
+    statement();
+
+    while (startsStatement()) {
+        rule("<Statement List Prime> -> <Statement> <Statement List Prime>");
+        statement();
+    }
+
+    rule("<Statement List Prime> -> epsilon");
+}
+
+void Parser::optParameterList() {
+    if (isType("identifier")) {
+        rule("<Opt Parameter List> -> <Parameter List>");
+        parameterList();
+    } else {
+        rule("<Opt Parameter List> -> epsilon");
+    }
+}
+
+void Parser::optDeclarationList() {
+    if (startsQualifier()) {
+        rule("<Opt Declaration List> -> <Declaration List>");
+        declarationList();
+    } else {
+        rule("<Opt Declaration List> -> epsilon");
+    }
+}
+
+void Parser::body() {
+    rule("<Body> -> { <Statement List> }");
+    match("{");
+    statementList();
+    match("}");
+}
+
+void Parser::declarationList() {
+    rule("<Declaration List> -> <Declaration> ;");
+    declaration();
+    match(";");
+
+    while (startsQualifier()) {
+        rule("<Declaration List> -> <Declaration> ; <Declaration List>");
+        declaration();
+        match(";");
+    }
+}
+
+void Parser::declaration() {
+    rule("<Declaration> -> <Qualifier> <IDs>");
+    qualifier();
+    ids();
+}
+
