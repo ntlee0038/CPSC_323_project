@@ -106,7 +106,7 @@ void Parser::parse() {
 
     symbolTable.print(output);
 
-    output <<"\n Syntax analysis completed successfully. \n"
+    output <<"\n Syntax analysis completed successfully. \n";
 }
 
 void Parser::rat26F() {
@@ -408,3 +408,18 @@ void Parser::declaration(){
     }
 }
 
+void Parser::emit(const std::string& instruction) {
+    if (instruction.size() >= 1000) {
+        error("assembly instruction limit not exceeded");
+    }
+
+    instructions.push_back(instruction);
+}
+
+void Parser::printInstructions() {
+    output << "\nAssembly Code\n";
+
+    for (std::size_t i  = 0; i < instructions.size(); ++i) {
+        output << (i + 1) << " " << instructions[i] << '\n';
+    }
+}
