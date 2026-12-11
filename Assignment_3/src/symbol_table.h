@@ -16,7 +16,7 @@ class SymbolTable {
     
     bool exists(const std::string& identifier) const;
 
-    const Symbol& luukup(const std::string& identidier) const;
+    const Symbol& luukup(const std::string& identifier) const;
 
     const std::vector<Symbol>& getSymbols() const;
 
@@ -25,3 +25,4 @@ class SymbolTable {
     int nextAddress = 10000;
 };
 
+#endif
