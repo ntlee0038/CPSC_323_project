@@ -26,7 +26,7 @@ class Parser {
         std:: vector<std::size_t> newlineOffsets;
         std::size_t currentLine =1;
 
-        SymbolTable SymbolTable
+        SymbolTable symbolTable;
 
 
         //helper functions 

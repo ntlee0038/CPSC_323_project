@@ -380,10 +380,25 @@ void Parser::declarationList() {
         match(";");
     }
 }
-
-void Parser::declaration() {
+//parses variable declarations and stores the identifiers
+void Parser::declaration(){
     rule("<Declaration> -> <Qualifier> <IDs>");
+
+    std::string type = current.lexeme;
     qualifier();
-    ids();
+
+    //inserts the first identifier
+    std::string name = current.lexeme;
+    matchType("identifier");
+    symbolTable.insert(name, type);
+
+    //inserts additional comma separated identifiers
+    while (is(",")) {
+        match(",");
+
+        name = current.lexeme;
+        matchType("identifier");
+        symbolTable.insert(name, type);
+    }
 }
 
