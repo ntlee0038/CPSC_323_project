@@ -99,8 +99,14 @@ bool Parser::startsExpression() const {
 
 void Parser::parse() {
     rat26F();
-    if (!isType("EOF")) error("end of file");
-    output << "syntax analysis completed successfully.\n";
+    
+    if (!isType("EOF")) {
+        error("end of file");
+    }
+
+    symbolTable.print(output);
+
+    output <<"\n Syntax analysis completed successfully. \n"
 }
 
 void Parser::rat26F() {
