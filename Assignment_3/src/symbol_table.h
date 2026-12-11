@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <ostream>
 
 struct Symbol {
     std::string identifier;
@@ -19,6 +20,8 @@ class SymbolTable {
     const Symbol& lookup(const std::string& identifier) const;
 
     const std::vector<Symbol>& getSymbols() const;
+
+    void print(std::ostream& output) const;
 
     private:
     std:: vector<Symbol> symbols;
