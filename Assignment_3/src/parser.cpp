@@ -287,7 +287,26 @@ void Parser::whileStatement() {
 
 void Parser::condition() {
     rule("<Condition> -> <Expression> <Relop> <Expression>");
-    expression(); relop(); expression();
+    expression();
+    
+    std::string op = current.lexeme;
+    relop();
+
+    expression();
+
+    if (op == "==") {
+        emit("EQU");
+    } else if (op == "!=") {
+        emit("NEQ");
+    } else if (op == ">") {
+        emit("GRT");
+    } else if (op == "<") {
+        emit("LES");
+    } else if (op == ">=") {
+        emit("GEQ");
+    } else if (op == "<=") {
+        emit("LEQ");
+    }
 }
 
 void Parser::relop() {
