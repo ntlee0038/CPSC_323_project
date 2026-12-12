@@ -215,12 +215,51 @@ emit("POPM " + std::to_string(symbol.memoryAddress));
 
 void Parser::ifStatement() {
     rule("<If> -> if ( <Condition> ) <Statement> <If Prime>");
-    match("if"); match("("); condition(); match(")"); statement();
+
+    match("if");
+    match("(");
+
+    // Generate instructions for the condition.
+    condition();
+
+    match(")");
+
+    // Placeholder jump if the condition is false.
+    int jumpZIndex = static_cast<int>(instructions.size());
+    emit("JUMPZ 0");
+
+    // Generate the true branch.
+    statement();
+
     if (is("else")) {
         rule("<If Prime> -> else <Statement> fi");
-        match("else"); statement(); match("fi");
+
+        // Skip the else branch after executing the true branch.
+        int jumpIndex = static_cast<int>(instructions.size());
+        emit("JUMP 0");
+
+        // Backpatch JUMPZ to the beginning of the else branch.
+        int elseStart = static_cast<int>(instructions.size()) + 1;
+        instructions[jumpZIndex] =
+            "JUMPZ " + std::to_string(elseStart);
+
+        match("else");
+        statement();
+        match("fi");
+
+        // Backpatch JUMP to the instruction after the if statement.
+        int ifEnd = static_cast<int>(instructions.size()) + 1;
+        instructions[jumpIndex] =
+            "JUMP " + std::to_string(ifEnd);
+
     } else {
-        rule("<If Prime> -> fi"); match("fi");
+        rule("<If Prime> -> fi");
+        match("fi");
+
+        // No else branch: jump directly past the true branch.
+        int ifEnd = static_cast<int>(instructions.size()) + 1;
+        instructions[jumpZIndex] =
+            "JUMPZ " + std::to_string(ifEnd);
     }
 }
 
@@ -282,7 +321,34 @@ void Parser::scanStatement() {
 // parses a while loop bu checking the conditions then parses the statement inside the loop
 void Parser::whileStatement() {
     rule("<While> -> while ( <Condition> ) <Statement>");
-    match("while"); match("("); condition(); match(")"); statement();
+
+    match("while");
+    match("(");
+
+    // Remembers where the loop begins.
+    int loopStart = static_cast<int>(instructions.size()) + 1;
+
+    emit("LABEL");
+
+    // Evaluates the loop condition.
+    condition();
+
+    match(")");
+
+    // Saves the location of JUMPZ for backpatching.
+    int jumpZIndex = static_cast<int>(instructions.size());
+    emit("JUMPZ 0");
+
+    // Generates instructions for the loop body.
+    statement();
+
+    // Jump back to the beginning of the loop.
+    emit("JUMP " + std::to_string(loopStart));
+
+    // Update JUMPZ with the instruction after the loop.
+    int loopEnd = static_cast<int>(instructions.size()) + 1;
+
+    instructions[jumpZIndex] = "JUMPZ " + std::to_string(loopEnd);
 }
 
 void Parser::condition() {
@@ -313,23 +379,9 @@ void Parser::relop() {
     if (is("==") || is("!=") || is(">") || is("<") ||
         is("<=") || is(">=")) {
 
-        const std::string op = current.lexeme;
-        rule("<Relop> -> " + op);
+        rule("<Relop> -> " + current.lexeme);
         advance();
 
-        if (op == "==") {
-            emit("EQU");
-        } else if (op == "!=") {
-            emit("NEQ");
-        } else if (op == ">") {
-            emit("GRT");
-        } else if (op == "<") {
-            emit("LES");
-        } else if (op == ">=") {
-            emit("GEQ");
-        } else if (op == "<=") {
-            emit("LEQ");
-        }
     } else {
         error("relational operator");
     }
