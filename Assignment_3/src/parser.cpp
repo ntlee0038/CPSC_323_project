@@ -293,10 +293,26 @@ void Parser::condition() {
 void Parser::relop() {
     if (is("==") || is("!=") || is(">") || is("<") ||
         is("<=") || is(">=")) {
-        rule("<Relop> -> " + current.lexeme);
+
+        const std::string op = current.lexeme;
+        rule("<Relop> -> " + op);
         advance();
+
+        if (op == "==") {
+            emit("EQU");
+        } else if (op == "!=") {
+            emit("NEQ");
+        } else if (op == ">") {
+            emit("GRT");
+        } else if (op == "<") {
+            emit("LES");
+        } else if (op == ">=") {
+            emit("GEQ");
+        } else if (op == "<=") {
+            emit("LEQ");
+        }
     } else {
-        error("a relational operator (==, !=, >, <, <=, >=)");
+        error("relational operator");
     }
 }
 
