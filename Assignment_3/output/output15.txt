@@ -1,0 +1,6 @@
+Token: separator Lexeme: @
+<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>
+<Opt Function Definitions> -> epsilon
+Token: keyword Lexeme: real
+<Opt Declaration List> -> epsilon
+Syntax Error at line 2, expected '@', found 'real' (token: keyword)

@@ -1,0 +1,6 @@
+@
+integer x;
+@
+x = -5;
+put(x);
+

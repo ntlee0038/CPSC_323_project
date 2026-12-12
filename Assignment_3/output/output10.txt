@@ -1,0 +1,20 @@
+Token: separator Lexeme: @
+<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>
+<Opt Function Definitions> -> epsilon
+Token: keyword Lexeme: integer
+<Opt Declaration List> -> <Declaration List>
+<Declaration List> -> <Declaration> ;
+<Declaration> -> <Qualifier> <IDs>
+<Qualifier> -> integer
+Token: identifier Lexeme: x
+Token: separator Lexeme: ;
+Token: separator Lexeme: @
+Token: identifier Lexeme: x
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: operator Lexeme: =
+Token: identifier Lexeme: y
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>

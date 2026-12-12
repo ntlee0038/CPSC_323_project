@@ -1,0 +1,85 @@
+Token: separator Lexeme: @
+<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>
+<Opt Function Definitions> -> epsilon
+Token: keyword Lexeme: boolean
+<Opt Declaration List> -> <Declaration List>
+<Declaration List> -> <Declaration> ;
+<Declaration> -> <Qualifier> <IDs>
+<Qualifier> -> boolean
+Token: identifier Lexeme: flag
+Token: separator Lexeme: ,
+Token: identifier Lexeme: active
+Token: separator Lexeme: ;
+Token: separator Lexeme: @
+Token: identifier Lexeme: flag
+<Statement List> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: operator Lexeme: =
+Token: keyword Lexeme: true
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> true
+Token: separator Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: identifier Lexeme: active
+<Statement List Prime> -> <Statement> <Statement List Prime>
+<Statement> -> <Assign>
+<Assign> -> <Identifier> = <Expression> ;
+Token: operator Lexeme: =
+Token: keyword Lexeme: false
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> false
+Token: separator Lexeme: ;
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: keyword Lexeme: put
+<Statement List Prime> -> <Statement> <Statement List Prime>
+<Statement> -> <Print>
+<Print> -> put ( <Expression> ) ;
+Token: separator Lexeme: (
+Token: identifier Lexeme: flag
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier>
+Token: separator Lexeme: )
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: separator Lexeme: ;
+Token: keyword Lexeme: put
+<Statement List Prime> -> <Statement> <Statement List Prime>
+<Statement> -> <Print>
+<Print> -> put ( <Expression> ) ;
+Token: separator Lexeme: (
+Token: identifier Lexeme: active
+<Expression> -> <Term> <Expression Prime>
+<Term> -> <Factor> <Term Prime>
+<Factor> -> <Primary>
+<Primary> -> <Identifier>
+Token: separator Lexeme: )
+<Term Prime> -> epsilon
+<Expression Prime> -> epsilon
+Token: separator Lexeme: ;
+<Statement List Prime> -> epsilon
+
+Assembly Code
+1 PUSHI 1
+2 POPM 10000
+3 PUSHI 0
+4 POPM 10001
+5 PUSHM 10000
+6 STDOUT
+7 PUSHM 10001
+8 STDOUT
+
+Symbol Table
+Identifier	MemoryLocation	Type
+flag		10000		boolean
+active		10001		boolean
+
+Compilation completed sucessfully.

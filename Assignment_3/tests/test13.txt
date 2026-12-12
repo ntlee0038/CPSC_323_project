@@ -1,0 +1,7 @@
+@
+integer x;
+boolean flag;
+@
+flag = true;
+x = 5 + flag * 2;o
+

@@ -1,0 +1,9 @@
+@
+integer i, max;
+@
+i = 1;
+max = 5;
+while (i < max) {
+    i = i + 1;
+}
+put(i);

@@ -1,0 +1,7 @@
+@
+integer x;
+boolean flag;
+@
+flag = true;
+x = flag + 1;
+

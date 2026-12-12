@@ -1,0 +1,11 @@
+@
+integer a, b;
+@
+a = 10;
+b = 5;
+if (a > b)
+    put(a);
+else
+    put(b);
+fi
+

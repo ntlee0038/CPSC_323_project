@@ -1,0 +1,7 @@
+@
+integer i, max, sum;
+@
+sum = 0;
+i = 1;
+put(sum);
+

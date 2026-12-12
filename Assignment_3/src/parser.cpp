@@ -87,7 +87,7 @@ void Parser::matchType(const std::string& type) {
 }
 
 bool Parser::startsQualifier() const {
-    return is("integer") || is("boolean") || is("real");
+    return is("integer") || is("boolean");
 }
 
 bool Parser::startsStatement() const {
@@ -111,8 +111,8 @@ void Parser::parse() {
     output << "\nCompilation completed sucessfully.\n";
 }
 
-void Parser::rat26F() {
-    rule("<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>");
+void Parser::rat26F()      {
+rule("<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>");
     optFunctionDefinitions();
     match("@");
     optDeclarationList();
@@ -122,12 +122,13 @@ void Parser::rat26F() {
 
 void Parser::optFunctionDefinitions() {
     if (is("function")) {
-        rule("<Opt Function Definitions> -> <Function Definitions>");
-        functionDefinitions();
-    } else {
-        rule("<Opt Function Definitions> -> epsilon");
+        error("no function definitions allowed in Assignment 3");
     }
+
+    rule("<Opt Function Definitions> -> epsilon");
 }
+
+
 
 void Parser::functionDefinitions() {
     rule("<Function> -> function <Identifiers> (Opt Parameter List> ) <Opt Declaration List> <Body>");
@@ -470,14 +471,17 @@ void Parser::termPrime() {
 }
 
 
+
 void Parser::factor() {
     if (is("-")) {
         rule("<Factor> -> - <Primary>");
         match("-");
 
+        // Calculate 0 minus the number.
         emit("PUSHI 0");
         primary();
 
+        // Negative values must be integers.
         if (expressionType != "integer") {
             throw std::runtime_error(
                 "Type error: cannot negate a boolean"
@@ -486,11 +490,13 @@ void Parser::factor() {
 
         emit("SUB");
         expressionType = "integer";
+
     } else {
         rule("<Factor> -> <Primary>");
         primary();
     }
 }
+
 
 void Parser::primary() {
     if (isType("identifier")) {
@@ -538,8 +544,8 @@ void Parser::primary() {
 }
 
 void Parser::qualifier() {
-    if (!startsQualifier()) {
-        error("'integer', 'boolean', or 'real'");
+    if (!is("integer") && !is("boolean")) {
+        error("'integer' or 'boolean'");
     }
 
     rule("<Qualifier> -> " + current.lexeme);

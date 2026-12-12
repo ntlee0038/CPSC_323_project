@@ -1,0 +1,6 @@
+@
+integer a, b;
+@
+get(a);
+get(b);
+put(a + b);

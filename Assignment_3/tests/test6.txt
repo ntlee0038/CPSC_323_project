@@ -1,0 +1,7 @@
+@
+boolean flag, active;
+@
+flag = true;
+active = false;
+put(flag);
+put(active);
