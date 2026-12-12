@@ -444,6 +444,7 @@ void Parser::primary() {
         std::string name = current.lexeme;
 
         const Symbol& symbol = symbolTable.lookup(name);
+        expressionType = symbol.type;
 
         rule("<Primary> -> <Identifier>");
         matchType("identifier");
@@ -452,6 +453,7 @@ void Parser::primary() {
 
     } else if (isType("integer")) {
         std::string value = current.lexeme;
+        expressionType = "integer";
 
         rule("<Primary> -> <Integer>");
         matchType("integer");
@@ -460,6 +462,7 @@ void Parser::primary() {
 
     } else if (is("true") || is("false")) {
         std::string value = current.lexeme;
+        expressionType = "boolean";
 
         rule("<Primary> -> " + value);
         advance();

@@ -24,6 +24,7 @@ class Parser {
         bool showRules;
         std::string source;
         std:: vector<std::size_t> newlineOffsets;
+std::string expressionType;
         std::size_t currentLine =1;
 
         SymbolTable symbolTable;
