@@ -194,23 +194,29 @@ void Parser::compound() {
 void Parser::assign() {
     rule("<Assign> -> <Identifier> = <Expression> ;");
 
-    //gets thte variable that recieves the value
+    std::string name = current.lexeme;
 
-std::string name = current.lexeme;
+    // Verify that the variable exists.
+    const Symbol& symbol = symbolTable.lookup(name);
 
-//verifies the variable is declared
-const Symbol& symbol = symbolTable.lookup(name);
+    matchType("identifier");
+    match("=");
 
-matchType("identifier");
-match("=");
+    // Evaluate the expression.
+    expression();
 
-//generates instructions
-expression();
+    // Check assignment type compatibility.
+    if (symbol.type != expressionType) {
+        throw std::runtime_error(
+            "Type mismatch: cannot assign " + expressionType +
+            " to " + symbol.type + " variable '" + name + "'"
+        );
+    }
 
-match(";");
+    match(";");
 
-//stores the expression result in the variable
-emit("POPM " + std::to_string(symbol.memoryAddress));
+    // Store the result.
+    emit("POPM " + std::to_string(symbol.memoryAddress));
 }
 
 void Parser::ifStatement() {
