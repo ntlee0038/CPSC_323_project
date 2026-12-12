@@ -196,10 +196,10 @@ void Parser::assign() {
 
     //gets thte variable that recieves the value
 
-std::string name = current.Lexeme
+std::string name = current.lexeme;
 
 //verifies the variable is declared
-const Symbol& symbol - symbolTable.lookup(name);
+const Symbol& symbol = symbolTable.lookup(name);
 
 matchType("identifier");
 match("=");
@@ -237,10 +237,10 @@ void Parser::returnStatement() {
 }
 
 void Parser::printStatement() {
-    rule("<Print -> put ( <Expression ) ;");
+    rule("<Print> -> put ( <Expression> ) ;");
 
     match("put");
-    match(";");
+    match("(");
 
 
     //evaluates the expression
@@ -249,12 +249,35 @@ void Parser::printStatement() {
     match(")");
     match(";");
 
-    emit("STDFOUT");
+    emit("STDOUT");
 }
 
 void Parser::scanStatement() {
     rule("<Scan> -> get ( <IDs> ) ;");
-    match("get"); match("("); ids(); match(")"); match(";");
+    match("get");
+    match("(");
+
+    while (true) {
+        if(!isType("identifier")) {
+            error("identifier");
+        }
+
+        std::string name = current.lexeme;
+
+        const Symbol& symbol = symbolTable.lookup(name);
+
+        matchType("identifier");
+
+        emit("STDIN");
+        emit("POPM " + std::to_string(symbol.memoryAddress));
+
+        if (!is(",")) {
+            break;
+        }
+        match(",");
+    }
+    match(")");
+    match(";");
 }
 // parses a while loop bu checking the conditions then parses the statement inside the loop
 void Parser::whileStatement() {
@@ -288,6 +311,12 @@ void Parser::expressionPrime() {
         rule("<Expression Prime> -> " + op + " <Term> <Expression Prime>");
         match(op);
         term();
+
+        if (op == "+") {
+            emit("ADD");
+        } else {
+            emit("SUB");
+        }
     }
     rule("<Expression Prime> -> epsilon");
 }
@@ -303,6 +332,12 @@ void Parser::termPrime() {
         rule("<Term Prime> -> " + op + " <Factor> <Term Prime>");
         match(op);
         factor();
+
+        if (op == "*") {
+            emit("MUL");
+        } else {
+            emit("DIV");
+        }
     }
     rule("<Term Prime> -> epsilon");
 }
@@ -317,8 +352,7 @@ void Parser::factor() {
     primary();
 }
 
-void Parser::primary() {
-    void Parser::primary() {
+void Parser::primary(){
     if (isType("identifier")) {
         std::string name = current.lexeme;
 

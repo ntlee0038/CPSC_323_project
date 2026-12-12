@@ -28,7 +28,8 @@ class Parser {
 
         SymbolTable symbolTable;
 
-
+// Stores generated assembly instructions.
+std::vector<std::string> instructions;
         //helper functions 
 
         void advance();
@@ -42,7 +43,11 @@ class Parser {
         bool startsExpression() const;
         bool startsQualifier() const;
 
+// Generates and stores an assembly instruction.
+void emit(const std::string& instruction);
 
+// Prints the assembly listing.
+void printInstructions();
         // Grammaer functions
         void rat26F();
         void optFunctionDefinitions();
