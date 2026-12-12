@@ -289,31 +289,39 @@ void Parser::factor() {
 }
 
 void Parser::primary() {
+    void Parser::primary() {
     if (isType("identifier")) {
-        if (isType("identifier")) {
-            std::string name = current.lexeme;
+        std::string name = current.lexeme;
 
-            fonst Symbol& symbol = symbolTable.lookup(name);
-            //finds the variables memory address
+        const Symbol& symbol = symbolTable.lookup(name);
 
-            rule("<Primary> -> <Identifier>");
-            matchType("Identifier");
+        rule("<Primary> -> <Identifier>");
+        matchType("identifier");
 
-            //push the variables value onto the stack
-            emit("PUSH< " + std::to_string(symbol.memoryAddress));
-        }
+        // Push the identifier's value onto the stack.
+        emit("PUSHM " + std::to_string(symbol.memoryAddress));
+
     } else if (isType("integer")) {
-        rule("<Primary> -> <Integer>"); matchType("integer");
-    } else if (isType("real")) {
-        rule("<Primary> -> <Real>"); matchType("real");
+        std::string value = current.lexeme;
+
+        rule("<Primary> -> <Integer>");
+        matchType("integer");
+
+        // Push the integer onto the stack.
+        emit("PUSHI " + value);
+
     } else if (is("true") || is("false")) {
         rule("<Primary> -> " + current.lexeme);
         advance();
+
     } else if (is("(")) {
         rule("<Primary> -> ( <Expression> )");
-        match("("); expression(); match(")");
+        match("(");
+        expression();
+        match(")");
+
     } else {
-        error("an identifier, integer, real, boolean, or '('");
+        error("an identifier, integer, boolean, or '('");
     }
 }
 
