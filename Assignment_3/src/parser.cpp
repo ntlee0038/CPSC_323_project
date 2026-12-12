@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <utility>
 #include <iterator>
+#include <stdexcept>
 
 
 
@@ -398,12 +399,27 @@ void Parser::expression() {
     term(); expressionPrime();
 }
 
+
 void Parser::expressionPrime() {
     while (is("+") || is("-")) {
         const std::string op = current.lexeme;
+
+        // Save the type of the left operand.
+        std::string leftType = expressionType;
+
         rule("<Expression Prime> -> " + op + " <Term> <Expression Prime>");
+
         match(op);
         term();
+
+        // Both operands must be integers.
+        if (leftType != "integer" || expressionType != "integer") {
+            throw std::runtime_error(
+                "Type error: arithmetic requires integer operands"
+            );
+        }
+
+        expressionType = "integer";
 
         if (op == "+") {
             emit("ADD");
@@ -411,20 +427,37 @@ void Parser::expressionPrime() {
             emit("SUB");
         }
     }
+
     rule("<Expression Prime> -> epsilon");
 }
+
 
 void Parser::term() {
     rule("<Term> -> <Factor> <Term Prime>");
     factor(); termPrime();
 }
 
+
 void Parser::termPrime() {
     while (is("*") || is("/")) {
         const std::string op = current.lexeme;
+
+        // Save the type of the left operand.
+        std::string leftType = expressionType;
+
         rule("<Term Prime> -> " + op + " <Factor> <Term Prime>");
+
         match(op);
         factor();
+
+        // Both operands must be integers.
+        if (leftType != "integer" || expressionType != "integer") {
+            throw std::runtime_error(
+                "Type error: arithmetic requires integer operands"
+            );
+        }
+
+        expressionType = "integer";
 
         if (op == "*") {
             emit("MUL");
@@ -432,17 +465,31 @@ void Parser::termPrime() {
             emit("DIV");
         }
     }
+
     rule("<Term Prime> -> epsilon");
 }
+
 
 void Parser::factor() {
     if (is("-")) {
         rule("<Factor> -> - <Primary>");
         match("-");
+
+        emit("PUSHI 0");
+        primary();
+
+        if (expressionType != "integer") {
+            throw std::runtime_error(
+                "Type error: cannot negate a boolean"
+            );
+        }
+
+        emit("SUB");
+        expressionType = "integer";
     } else {
         rule("<Factor> -> <Primary>");
+        primary();
     }
-    primary();
 }
 
 void Parser::primary() {
