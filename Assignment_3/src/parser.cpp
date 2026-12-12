@@ -439,7 +439,7 @@ void Parser::factor() {
     primary();
 }
 
-void Parser::primary(){
+void Parser::primary() {
     if (isType("identifier")) {
         std::string name = current.lexeme;
 
@@ -448,7 +448,6 @@ void Parser::primary(){
         rule("<Primary> -> <Identifier>");
         matchType("identifier");
 
-        // Push the identifier's value onto the stack.
         emit("PUSHM " + std::to_string(symbol.memoryAddress));
 
     } else if (isType("integer")) {
@@ -457,12 +456,19 @@ void Parser::primary(){
         rule("<Primary> -> <Integer>");
         matchType("integer");
 
-        // Push the integer onto the stack.
         emit("PUSHI " + value);
 
     } else if (is("true") || is("false")) {
-        rule("<Primary> -> " + current.lexeme);
+        std::string value = current.lexeme;
+
+        rule("<Primary> -> " + value);
         advance();
+
+        if (value == "true") {
+            emit("PUSHI 1");
+        } else {
+            emit("PUSHI 0");
+        }
 
     } else if (is("(")) {
         rule("<Primary> -> ( <Expression> )");
