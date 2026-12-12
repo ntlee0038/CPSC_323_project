@@ -290,12 +290,17 @@ void Parser::factor() {
 
 void Parser::primary() {
     if (isType("identifier")) {
-        matchType("identifier");
-        if (is("(")) {
-            rule("<Primary> -> <Identifier> ( <IDs> )");
-            match("("); ids(); match(")");
-        } else {
+        if (isType("identifier")) {
+            std::string name = current.lexeme;
+
+            fonst Symbol& symbol = symbolTable.lookup(name);
+            //finds the variables memory address
+
             rule("<Primary> -> <Identifier>");
+            matchType("Identifier");
+
+            //push the variables value onto the stack
+            emit("PUSH< " + std::to_string(symbol.memoryAddress));
         }
     } else if (isType("integer")) {
         rule("<Primary> -> <Integer>"); matchType("integer");
