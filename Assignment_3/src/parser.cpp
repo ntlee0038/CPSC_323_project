@@ -192,7 +192,24 @@ void Parser::compound() {
 //parses an assignment statement
 void Parser::assign() {
     rule("<Assign> -> <Identifier> = <Expression> ;");
-    matchType("identifier"); match("="); expression(); match(";");
+
+    //gets thte variable that recieves the value
+
+std::string name = current.Lexeme
+
+//verifies the variable is declared
+const Symbol& symbol - symbolTable.lookup(name);
+
+matchType("identifier");
+match("=");
+
+//generates instructions
+expression();
+
+match(";");
+
+//stores the expression result in the variable
+emit("POPM " + std::to_string(symbol.memoryAddress));
 }
 
 void Parser::ifStatement() {
@@ -219,8 +236,19 @@ void Parser::returnStatement() {
 }
 
 void Parser::printStatement() {
-    rule("<Print> -> put ( <Expression> ) ;");
-    match("put"); match("("); expression(); match(")"); match(";");
+    rule("<Print -> put ( <Expression ) ;");
+
+    match("put");
+    match(";");
+
+
+    //evaluates the expression
+    expression();
+
+    match(")");
+    match(";");
+
+    emit("STDFOUT");
 }
 
 void Parser::scanStatement() {
