@@ -104,9 +104,10 @@ void Parser::parse() {
         error("end of file");
     }
 
+    printInstructions();
     symbolTable.print(output);
 
-    output <<"\n Syntax analysis completed successfully. \n";
+    output << "\nCompilation completed sucessfully.\n";
 }
 
 void Parser::rat26F() {
